@@ -1,41 +1,28 @@
 # kOS-Mail and kOS-PhoneOS Integration
 
-Status: planned integration contract. No runtime integration is implemented yet.
+Status: initial native integration implemented on feature branches; provider and UI work remains MVP quality.
 
 ## Repository responsibilities
 
-- kOS-Mail owns mail domain logic, provider adapters, mailbox models, and mail-specific security.
-- kOS-PhoneOS owns navigation, app lifecycle, system UI integration, notifications, and entry points.
-- kOS-Cloud owns optional kOS account/device/sync services; it is not the mail transport provider.
-- kOS-Core owns canonical shared data contracts.
+- kOS-Mail owns mail domain models, IMAP/SMTP provider adapter, and native MailActivity UI module.
+- kOS-PhoneOS owns the launcher entry point, Android lifecycle, and application manifest integration.
+- kOS-Cloud remains optional and is not the mail transport provider.
+- kOS-Core owns canonical shared ecosystem schemas.
 
-## Initial client boundary
+## Implemented client boundary
 
-PhoneOS should depend on a stable kOS-Mail client module or documented interface, not duplicate provider protocol code inside Activities or views.
+PhoneOS consumes the kOS-Mail Android library as a pinned Git submodule. The library exposes typed MailAccount, MailMessage, and MailClient contracts plus an IMAP/SMTP implementation. The native screen currently supports account setup, connection testing, recent INBOX listing, local search over loaded messages, message reading, reply, compose/send, and disconnect.
 
-The future boundary should expose account connection state, mailbox summaries, paginated message metadata, message detail retrieval, draft/send status, attachment metadata/download, and explicit disconnect/credential cleanup. Concrete Java types and method signatures are deferred until provider and module choices are made.
+Provider credentials are stored by the host app using AES-GCM with a non-exportable Android Keystore key. Blocking network operations run on a worker thread. The library does not persist credentials or upload mail to Cloud.
 
-## Authentication
+## Authentication limitations
 
-- PhoneOS app identity and mail-provider authorization are separate.
-- Never pass passwords or long-lived tokens through Android Intent extras, logs, analytics, or saved instance state.
-- Use an explicit user-visible provider authorization flow.
-- Keep provider tokens in secure platform storage and scope them to the mail adapter.
-- Cloud sign-in must not silently authorize an external mailbox.
+The current adapter supports IMAP/IMAPS and SMTP STARTTLS for providers that explicitly permit password or app-password authentication. OAuth 2.0 is not implemented yet. Providers requiring OAuth-only access cannot connect until a provider-specific OAuth adapter and registered client are added. Never use a normal account password when a provider requires OAuth.
 
-## Cloud sync
+## Deferred features
 
-Cloud integration is optional and must not block local mail-provider access. Do not sync message bodies, attachments, or provider tokens to Cloud initially. Future settings/backup sync must follow reviewed Cloud APIs, Core schemas, lifecycle policy, and encryption/key-management design.
+Multiple accounts, folders/labels beyond INBOX, drafts, attachments, push notifications, offline queue, provider OAuth, and full integration tests remain future work.
 
-## Rollout
+## Cloud boundary
 
-1. Agree on provider and module boundaries.
-2. Define typed client contracts and test doubles.
-3. Add a Mail entry point and isolated feature screen in PhoneOS.
-4. Wire the client through a narrow application service.
-5. Test signed-out, connected, expired authorization, offline, provider failure, and disconnect.
-6. Add optional Cloud settings sync only after contracts stabilize.
-
-## Current limitation
-
-PhoneOS is currently an interactive Android app preview. Accounts, pairing, sync, and cloud services are not yet implemented. Mail must be presented as a staged feature, not an already-working service.
+Cloud sign-in does not authorize an external mailbox. Mail access remains usable with Cloud disabled. Message bodies, attachments, and provider credentials are not sent to Cloud. Any future settings/backup sync must wait for stable Cloud/Core contracts and reviewed encryption/key management.
