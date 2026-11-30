@@ -25,7 +25,13 @@ The app must show the Google consent screen and handle cancellation. The user ma
 
 1. Enable the Gmail API in the same Google Cloud project as the OAuth consent screen.
 2. Configure the consent screen and publish/test-user settings as appropriate.
-3. Configure an Android OAuth client with the exact application package name and signing-certificate SHA-1 fingerprint used by the build.
+3. Configure Android OAuth client entries for the exact application IDs and signing-certificate SHA-1 fingerprints used by the build. The PhoneOS Gradle flavors currently produce these IDs:
+   - `dev.kos.phone.emu.debug` (emulator debug)
+   - `dev.kos.phone.physical.debug` (physical-device debug)
+   - `dev.kos.phone.emu` (emulator release)
+   - `dev.kos.phone.physical` (physical-device release)
+   
+   The Android OAuth client must match the exact installed APK ID and signing certificate. A client registered for the base namespace `dev.kos.phone` will not automatically match these suffixed variants.
 4. Keep the Android OAuth client ID in Google Cloud Console; the Android Identity authorization flow does not require embedding a client secret in the APK.
 5. Ensure the Gmail API scopes are configured and approved for the consent screen.
 
