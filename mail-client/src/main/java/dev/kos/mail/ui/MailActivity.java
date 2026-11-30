@@ -31,8 +31,8 @@ public final class MailActivity extends Activity {
  @Override public void onCreate(Bundle b){super.onCreate(b);credentials=new MailCredentialStore(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);try{account=storedAccount();secret=credentials.read();if(secret!=null&&!secret.isEmpty()){showInbox();return;}}catch(Exception ignored){}showSetup(true);}
  private int dp(int n){return(int)(n*getResources().getDisplayMetrics().density+.5f);}
  private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);return t;}
- private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
- private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+ private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
+ private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
  private void gap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
  private EditText field(LinearLayout p,String hint,String value){EditText e=new EditText(this);e.setSingleLine(true);e.setTextColor(TEXT);e.setHintTextColor(MUTED);e.setHint(hint);e.setText(value==null?"":value);e.setPadding(dp(12),0,dp(12),0);e.setBackgroundColor(SURFACE);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(48));lp.bottomMargin=dp(9);p.addView(e,lp);return e;}
  private Button button(String title,Runnable action){Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));b.setOnClickListener(v->action.run());return b;}
