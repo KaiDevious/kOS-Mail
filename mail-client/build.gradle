@@ -1,0 +1,13 @@
+plugins { id 'com.android.library' }
+
+android {
+    namespace 'dev.kos.mail'
+    compileSdk 35
+    defaultConfig { minSdk 26; consumerProguardFiles 'consumer-rules.pro' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.sun.mail:android-mail:1.6.7'
+    implementation 'com.sun.mail:android-activation:1.6.7'
+}
