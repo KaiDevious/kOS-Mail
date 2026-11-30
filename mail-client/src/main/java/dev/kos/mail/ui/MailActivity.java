@@ -30,7 +30,7 @@ public final class MailActivity extends Activity {
  private static final int BG=Color.rgb(8,11,17),SURFACE=Color.rgb(17,22,31),TEXT=Color.rgb(235,240,248),MUTED=Color.rgb(145,158,178),ACCENT=Color.rgb(95,151,255);
  @Override public void onCreate(Bundle b){super.onCreate(b);credentials=new MailCredentialStore(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);try{account=storedAccount();secret=credentials.read();if(secret!=null&&!secret.isEmpty()){showInbox();return;}}catch(Exception ignored){}showSetup(true);}
  private int dp(int n){return(int)(n*getResources().getDisplayMetrics().density+.5f);}
- private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,1);return t;}
+ private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);return t;}
  private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
  private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
  private void gap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
