@@ -1,6 +1,7 @@
 package dev.kos.mail;
 
 import android.app.Activity;
+import android.accounts.Account;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -13,6 +14,10 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.auth.api.identity.RevokeAccessRequest;
+import com.google.android.gms.common.api.Scope;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -150,10 +155,30 @@ public final class GmailConnectActivity extends Activity {
             }).show();
     }
     private void disconnect() {
-        accessToken=null; messages.clear(); emailAddress="";
-        // The token is memory-only. Revoke the app's Google grant from Google Account security settings.
-        renderConnect();
-        status.setText("Disconnected. Remove kOS-Mail access from your Google Account to revoke the grant.");
+        new AlertDialog.Builder(this).setTitle("Disconnect Gmail?")
+            .setMessage("This revokes kOS-Mail's Google authorization for this account.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Disconnect", (dialog, which) -> {
+                String accountEmail = emailAddress;
+                accessToken = null;
+                messages.clear();
+                Identity.getAuthorizationClient(this).revokeAccess(
+                    RevokeAccessRequest.builder()
+                        .setAccount(new Account(accountEmail, "com.google"))
+                        .setScopes(Arrays.asList(new Scope(GmailAuthorization.GMAIL_MODIFY),
+                                new Scope(GmailAuthorization.GMAIL_SEND)))
+                        .build())
+                    .addOnSuccessListener(unused -> {
+                        emailAddress = "";
+                        renderConnect();
+                        status.setText("Google access revoked.");
+                    })
+                    .addOnFailureListener(error -> {
+                        emailAddress = "";
+                        renderConnect();
+                        status.setText("Local session cleared. Revoke kOS-Mail in your Google Account settings if needed.");
+                    });
+            }).show();
     }
     @Override protected void onActivityResult(int requestCode,int resultCode,android.content.Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
