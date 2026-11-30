@@ -1,31 +1,34 @@
 # kOS-Mail
 
-kOS-Mail is the email experience for the kOS Everywhere ecosystem. It is a standalone product so mailbox logic, provider adapters, and account integration can evolve independently of PhoneOS.
+kOS-Mail is the provider-neutral mail client for the kOS Everywhere ecosystem. It is a standalone Android library consumed by kOS-PhoneOS; provider logic remains outside PhoneOS Activities.
 
-## Status
+## Current implementation
 
-Early foundation. No production mail service is implemented. This repository does not yet provide mailbox hosting, SMTP/IMAP services, a production API, account registration, or a working mobile client.
+The first MVP supports:
+- IMAP/IMAPS mailbox connection and recent INBOX listing
+- Plain-text message detail
+- SMTP submission for providers that allow password/app-password authentication
+- A typed Java client boundary, independent of PhoneOS UI
 
-## Ecosystem
+OAuth, multiple accounts, folders, search, drafts, attachments, push, offline queue, and hosted kOS mailboxes are not implemented yet. See docs/provider-client.md.
 
-- kOS-PhoneOS provides the native mobile experience.
-- kOS-Mail owns mailbox logic and provider adapters.
-- kOS-Cloud provides optional kOS account, device, and sync services. Its current API is conceptual, not a stable authentication contract.
+## Ecosystem boundaries
+
+- kOS-PhoneOS provides native screens, lifecycle, and notifications.
+- kOS-Mail owns mailbox models and provider adapters.
+- kOS-Cloud is optional; it is not SMTP/IMAP hosting and does not receive mailbox contents or credentials.
 - kOS-Core remains the source of truth for shared device and sync contracts.
-- External mail providers supply actual mailbox access and delivery; kOS-Cloud is not itself an SMTP/IMAP host.
 
-See docs/architecture.md and docs/phoneos-integration.md.
+A kOS-branded mailbox requires a domain and a functioning mail delivery/receiving provider. This client connects to an existing provider account; it does not issue @kos.com addresses.
 
-## Principles
+## Security
 
-- Keep mail-provider credentials separate from kOS-Cloud credentials.
-- A kOS account does not automatically create an email mailbox.
-- Make provider connectivity and permissions visible to users.
-- Separate local cache from server-side mailbox data.
-- Never log message bodies, passwords, or access/refresh tokens.
-- Do not claim end-to-end encryption until a reviewed protocol is implemented.
-
-A kOS-branded mailbox requires a domain and a functioning mail delivery/receiving provider.
+- Use only provider-issued app passwords where explicitly supported; OAuth is a required future improvement for providers that prohibit basic authentication.
+- The host app must keep credentials in Android Keystore-backed storage.
+- Never log credentials, message bodies, or tokens.
+- Network operations must run off the UI thread.
+- No mailbox content or provider credentials are uploaded to kOS-Cloud.
+- Do not claim end-to-end encryption.
 
 ## License
 

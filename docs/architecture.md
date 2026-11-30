@@ -1,50 +1,36 @@
 # kOS-Mail Architecture
 
-Status: draft, pre-alpha. This is an architectural boundary document, not a production implementation specification.
+Status: early implementation / MVP.
 
 ## Responsibilities
 
-1. Mail user experience: inbox, folders/labels, message list, message view, compose, drafts, search, and attachments.
-2. Provider adapter: connects to a supported provider using documented authentication and mail APIs/protocols.
-3. Local data layer: stores approved account configuration and limited cache data with platform-appropriate protection.
-4. kOS ecosystem adapter: exposes kOS account/device context without conflating it with mail-provider identity.
-5. PhoneOS integration: presents mail through the native app.
+1. Mail UX: inbox, message detail, compose, and send.
+2. Provider adapter: IMAP/IMAPS reads and SMTP submission.
+3. Local data layer: host-app credential storage and transient message cache.
+4. PhoneOS integration: native navigation, lifecycle, and notifications.
+5. Optional ecosystem adapter: no Cloud dependency for provider access.
 
 ## Identity boundaries
 
-- A kOS-Cloud account identifies a kOS user/session; it does not automatically create a mailbox.
-- A mail-provider account separately authorizes access to a mailbox.
-- Device enrollment and revocation should use canonical Cloud/Core contracts once stable.
-- Do not invent token formats, account identifiers, endpoints, or key fields ahead of shared contracts.
-- Mail should remain usable with an external provider when Cloud sync is disabled.
+- A kOS-Cloud account does not create or authorize a mailbox.
+- A mail-provider account separately authorizes mailbox access.
+- Mail remains usable when Cloud is disabled.
+- Do not invent Cloud endpoints or identity contracts.
 
-## Planned data flow
+## MVP provider behavior
 
-1. PhoneOS launches Mail.
-2. Mail checks local app state and configured provider account.
-3. The provider adapter obtains authorized mailbox data.
-4. Mail renders messages and caches only data permitted by user settings.
-5. Optional Cloud sync may handle eligible settings or encrypted backup objects only after Cloud APIs and encryption/key management are implemented and reviewed.
+The Android library exposes MailClient, MailAccount, and MailMessage. ImapSmtpMailClient supports INBOX listing/detail and plain-text SMTP send for providers permitting password or app-password authentication. OAuth is not yet implemented. Providers requiring OAuth-only access cannot be used until a provider-specific OAuth adapter is added.
 
 ## Security
 
-- Prefer provider-supported OAuth when available; do not collect provider passwords unnecessarily.
-- Store tokens in Android Keystore-backed storage or an equivalent secure facility.
-- Request least-privilege scopes.
-- Redact secrets and message content from logs, analytics, crash reports, and fixtures.
-- Treat attachments and message HTML as untrusted input.
-- Bound attachment downloads and validate provider responses.
-- Support disconnect/revoke and local credential deletion.
-- Do not describe stored mail as end-to-end encrypted until implemented and reviewed.
+- Host apps must encrypt credentials using Android Keystore-backed storage.
+- Never log message bodies, passwords, access tokens, or refresh tokens.
+- Call blocking provider methods on a worker thread.
+- TLS hostname verification is enabled.
+- Treat all message content as untrusted; the MVP strips HTML tags and displays text only.
+- Do not sync message bodies, attachments, or provider credentials to Cloud.
+- Do not claim end-to-end encryption.
 
-## Non-goals
+## Deferred
 
-- Running a public SMTP/IMAP host.
-- Issuing @kos.com or @kaidevious.github.io mailboxes.
-- Implementing a custom identity provider.
-- Defining a new Cloud API.
-- Uploading raw mailbox contents to Cloud by default.
-
-## Open decisions
-
-Provider support, OAuth registration, backend requirements, cache policy, attachment policy, offline behavior, and search strategy remain undecided.
+OAuth, multiple accounts, folders/labels, search, drafts, attachments, push notifications, offline queue, and hosted mailbox provisioning.
