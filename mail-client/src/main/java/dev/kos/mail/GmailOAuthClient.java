@@ -58,6 +58,7 @@ public final class GmailOAuthClient {
 
     public void send(String accessToken, String to, String subject, String body) throws Exception {
         if (to == null || to.trim().isEmpty()) throw new IllegalArgumentException("Recipient is required.");
+        if (to.indexOf("\\r") >= 0 || to.indexOf("\\n") >= 0) throw new IllegalArgumentException("Recipient contains invalid header characters.");
         String safeSubject = subject == null ? "" : subject.replace("\r", "").replace("\n", "");
         String mime = "To: " + to.trim() + "\r\n"
                 + "Subject: " + safeSubject + "\r\n"
@@ -107,7 +108,7 @@ public final class GmailOAuthClient {
         }
     }
 
-    private static JSONObject headers(JSONArray values) {
+    private static JSONObject headers(JSONArray values) throws org.json.JSONException {
         JSONObject result = new JSONObject();
         if (values == null) return result;
         for (int i = 0; i < values.length(); i++) {
