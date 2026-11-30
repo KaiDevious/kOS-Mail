@@ -15,7 +15,7 @@ The app must show the Google consent screen and handle cancellation. The user ma
 - Keep the access token in memory only. Do not put it in SharedPreferences, logs, Intents, analytics, crash reports, or Cloud sync.
 - Call authorization again when a new token is needed. If Gmail returns HTTP 401, clear the invalid token cache with Google Play services and request authorization again.
 - Do not request offline access or store refresh tokens in the Android app. Server-side offline access is a separate feature and is not required for foreground phone mail.
-- Disconnect must revoke the Google grant using Google Play services and clear any in-memory token and local account metadata.
+- Disconnect calls Google Play services to revoke the selected Google account grant, then clears the in-memory token and local account metadata. If revocation cannot complete (for example, while offline), the UI tells the user to remove kOS-Mail under Google Account security settings.
 
 ## API behavior
 
