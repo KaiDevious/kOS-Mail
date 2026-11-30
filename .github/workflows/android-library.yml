@@ -1,9 +1,9 @@
 name: Android library validation
 on:
   push:
-    branches: [main, feature/provider-client-mvp]
+    branches: [main, feature/provider-client-mvp, feature/gmail-oauth]
   pull_request:
-    branches: [main, feature/mail-foundation]
+    branches: [main, feature/mail-foundation, feature/provider-client-mvp]
   workflow_dispatch:
 permissions:
   contents: read
